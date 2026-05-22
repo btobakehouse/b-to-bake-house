@@ -1,48 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-
-interface ContactForm {
-	fullName: string;
-	email: string;
-	phone: string;
-	message: string;
-}
+import { formSchema } from "@/lib/validations/contact-schema";
 
 const ContactForm = () => {
-	const [status, setStatus] = useState<
-		"idle" | "loading" | "success" | "error"
-	>("idle");
-	const [errorMsg, setErrorMsg] = useState("");
-	const [form, setForm] = useState<ContactForm>({
-		fullName: "",
-		phone: "",
-		email: "",
-		message: "",
+	const form = useForm<z.infer<typeof formSchema>>({
+		resolver: zodResolver(formSchema),
+		defaultValues: {
+			fullname: "",
+			email: "",
+			phoneNumber: "",
+			message: "",
+		},
 	});
 
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		setStatus("loading");
-		setErrorMsg("");
-
+	const onSubmit = async (values: z.infer<typeof formSchema>) => {
 		try {
 			const response = await fetch("/api/contact", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
 				},
-				body: JSON.stringify({
-					name: form.fullName,
-					email: form.email,
-					phone: form.phone,
-					message: form.message,
-				}),
+				body: JSON.stringify(values),
 			});
 
 			const data = await response.json();
@@ -50,19 +36,16 @@ const ContactForm = () => {
 				throw new Error(data.error || "Something went wrong.");
 			}
 
-			setStatus("success");
 			toast.success(data.message || "Message sent successfully!");
-			setForm({ fullName: "", email: "", phone: "", message: "" });
+			form.reset();
 		} catch (err) {
-			setStatus("error");
 			toast.error(err instanceof Error ? err.message : "Something went wrong.");
-			setErrorMsg(err instanceof Error ? err.message : "Something went wrong.");
 		}
 	};
 
 	return (
 		<form
-			onSubmit={handleSubmit}
+			onSubmit={form.handleSubmit(onSubmit)}
 			className="border border-border p-6 bg-white flex flex-col gap-6"
 		>
 			<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -75,11 +58,16 @@ const ContactForm = () => {
 					</label>
 					<Input
 						id="contact-name"
-						value={form.fullName}
-						onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+						{...form.register("fullname")}
 						placeholder="Your name"
 						aria-label="Name"
 					/>
+
+					{form.formState.errors.fullname && (
+						<p className="text-sm text-red-500">
+							{form.formState.errors.fullname.message}
+						</p>
+					)}
 				</div>
 
 				<div>
@@ -91,11 +79,15 @@ const ContactForm = () => {
 					</label>
 					<Input
 						id="contact-email"
-						value={form.email}
-						onChange={(e) => setForm({ ...form, email: e.target.value })}
+						{...form.register("email")}
 						placeholder="you@example.com"
 						aria-label="Email"
 					/>
+					{form.formState.errors.email && (
+						<p className="text-sm text-red-500">
+							{form.formState.errors.email.message}
+						</p>
+					)}
 				</div>
 
 				<div>
@@ -108,11 +100,15 @@ const ContactForm = () => {
 					<Input
 						id="contact-phone"
 						type="tel"
-						value={form.phone}
-						onChange={(e) => setForm({ ...form, phone: e.target.value })}
+						{...form.register("phoneNumber")}
 						placeholder="+91 0123456789"
 						aria-label="Phone"
 					/>
+					{form.formState.errors.phoneNumber && (
+						<p className="text-sm text-red-500">
+							{form.formState.errors.phoneNumber.message}
+						</p>
+					)}
 				</div>
 
 				<div className="md:col-span-2">
@@ -124,11 +120,15 @@ const ContactForm = () => {
 					</label>
 					<Textarea
 						id="contact-notes"
-						value={form.message}
-						onChange={(e) => setForm({ ...form, message: e.target.value })}
+						{...form.register("message")}
 						placeholder="Tell us about your needs..."
 						aria-label="Tell us about your needs..."
 					/>
+					{form.formState.errors.message && (
+						<p className="text-sm text-red-500">
+							{form.formState.errors.message.message}
+						</p>
+					)}
 				</div>
 			</div>
 
@@ -137,9 +137,9 @@ const ContactForm = () => {
 					type="submit"
 					size="sm"
 					className="w-full"
-					disabled={status === "loading"}
+					disabled={form.formState.isSubmitting}
 				>
-					{status === "loading" ? <Spinner /> : "Request Bulk Pricing"}
+					{form.formState.isSubmitting ? <Spinner /> : "Request Bulk Pricing"}
 				</Button>
 			</div>
 		</form>

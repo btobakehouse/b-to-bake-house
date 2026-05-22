@@ -7,11 +7,11 @@ export async function POST(req: Request) {
 	try {
 		const body = await req.json();
 
-		const { name, email, phone, message } = body;
+		const { fullname, email, phoneNumber, message } = body;
 
-		if (!name || !email || !message) {
+		if (!fullname || !email || !message || !phoneNumber) {
 			return NextResponse.json(
-				{ error: "Name, email, and message are required." },
+				{ error: "Name, email, phone number, and message are required." },
 				{ status: 400 },
 			);
 		}
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 					<table style="width: 100%; border-collapse: collapse;">
 						<tr>
 							<td style="padding: 12px 0; font-weight: bold; color: #111;">Name</td>
-							<td style="padding: 12px 0; color: #444;">${name}</td>
+							<td style="padding: 12px 0; color: #444;">${fullname}</td>
 						</tr>
 
 						<tr>
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
 
 						<tr>
 							<td style="padding: 12px 0; font-weight: bold; color: #111;">Phone</td>
-							<td style="padding: 12px 0; color: #444;">${phone}</td>
+							<td style="padding: 12px 0; color: #444;">${phoneNumber}</td>
 						</tr>
 
 						<tr>
