@@ -5,7 +5,29 @@ import {
 	IconMail,
 	IconMapPin,
 } from "@tabler/icons-react";
+import type { Metadata } from "next";
 import ContactForm from "./contact-form";
+
+export const metadata: Metadata = {
+	title: "Get in Touch | btobakehouse",
+	description:
+		"Get in touch with the btobakehouse team for your business needs.",
+	alternates: {
+		canonical: "/contact",
+	},
+	openGraph: {
+		description: "Get in touch with the btobakehouse for your business needs.",
+		url: "https://btobakehouse.com",
+		siteName: "BtoBakehouse",
+		locale: "en_US",
+		type: "website",
+	},
+	twitter: {
+		card: "summary_large_image",
+		title: "BtoBakehouse",
+		description: "Get in touch with the btobakehouse for your business needs.",
+	},
+};
 
 const Contact = () => {
 	return (
